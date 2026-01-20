@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 
 export default function Hero({ onBookClick }: { onBookClick: () => void }) {
   return (
-    <section className="relative h-screen w-full overflow-hidden flex items-center justify-center bg-black">
+    <section className="pt-20 relative h-screen w-full overflow-hidden flex items-center justify-center bg-black">
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-black/20 z-10" /> 

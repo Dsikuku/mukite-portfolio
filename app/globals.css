@@ -65,3 +65,15 @@ html {
     print-color-adjust: exact !important;
   }
 }
+
+/* Prevent body scroll when mobile menu is open */
+:has(nav [aria-expanded="true"]) {
+  overflow: hidden;
+}
+
+/* Ensure svh is supported for older mobile browsers */
+@supports not (height: 100svh) {
+  .h-\[100svh\] {
+    height: 100vh;
+  }
+}
