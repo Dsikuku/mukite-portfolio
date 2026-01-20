@@ -29,6 +29,7 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
         <div className={`flex gap-8 text-[10px] uppercase tracking-[0.3em] font-sans transition-colors ${
           isScrolled ? 'text-black' : 'text-white'
         }`}>
+          <a href="#about" className="hover:opacity-50 transition">About</a>
           <a href="#portfolio" className="hover:opacity-50 transition">Portfolio</a>
           <a href="#stats" className="hover:opacity-50 transition">Stats</a>
           <button onClick={onBookClick} className="font-bold hover:opacity-50 transition">

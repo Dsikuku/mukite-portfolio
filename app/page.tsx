@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero'; 
+import About from '../components/About';
 import Gallery from '../components/Gallery';
 import Stats from '../components/Stats';
 import Footer from '../components/Footer';
 import BookingModal from '../components/BookingModal';
+import CompCard from '../components/CompCard';
 
 export default function Home() {
   // Logic to control the "Book Now" popup
@@ -20,16 +22,22 @@ export default function Home() {
       {/* 1. Hero Section: We pass the function to open the modal */}
       <Hero onBookClick={() => setIsBookingOpen(true)} />
 
-      {/* 2. Gallery Section: The Masonry Grid */}
+      {/* 2 About Section: Brief intro about the model */}
+      <About />
+
+      {/* 3. Gallery Section: The Masonry Grid */}
       <Gallery />
 
-      {/* 3. Stats Section: The Model's measurements */}
+      {/* 4. Comp Card Section: Downloadable comp card */}
+      <CompCard />
+
+      {/* 5. Stats Section: The Model's measurements */}
       <Stats />
 
-      {/* 4. Footer Section: Contact info and final CTA */}
+      {/* 6. Footer Section: Contact info and final CTA */}
       <Footer onBookClick={() => setIsBookingOpen(true)} />
 
-      {/* 5. The Popup (Modal): Hidden by default */}
+      {/* 7. The Popup (Modal): Hidden by default */}
       <BookingModal 
         isOpen={isBookingOpen} 
         onClose={() => setIsBookingOpen(false)} 

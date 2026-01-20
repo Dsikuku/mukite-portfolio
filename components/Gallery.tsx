@@ -1,53 +1,157 @@
 "use client";
-import Masonry from 'react-masonry-css';
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';    
 
 const photos = [
-  { id: 1, src: '/portfolio/edit-1.jpg', type: 'Editorial', size: 'tall' },
-  { id: 2, src: '/portfolio/comm-1.jpg', type: 'Commercial', size: 'short' },
-  { id: 3, src: '/portfolio/edit-2.jpg', type: 'Editorial', size: 'medium' },
-  // Add more image paths here...
+  { id: 1, src: '/portfolio/edit-1.jpg', type: 'Editorial' },
+  { id: 2, src: '/portfolio/comm-1.jpg', type: 'Commercial' },
+  { id: 3, src: '/portfolio/edit-2.jpg', type: 'Editorial' },
+  { id: 4, src: '/portfolio/photo-1.jpg', type: 'Editorial' },
+  { id: 5, src: '/portfolio/photo-2.jpg', type: 'Commercial' },
+  { id: 6, src: '/portfolio/photo-3.jpg', type: 'Editorial' },
+  { id: 7, src: '/portfolio/photo-4.jpg', type: 'Commercial' },
+  { id: 8, src: '/portfolio/photo-5.jpg', type: 'Editorial' },
+  { id: 9, src: '/portfolio/photo-6.jpg', type: 'Commercial' },
 ];
 
 export default function Gallery() {
-  // Define how many columns based on screen width
-  const breakpointColumns = {
-    default: 3,
-    1100: 3,
-    700: 2,
-    500: 1
+  const [filter, setFilter] = useState('All');
+  const [selectedPhoto, setSelectedPhoto] = useState<null | number>(null);
+
+  const filteredPhotos = filter === 'All' 
+    ? photos 
+    : photos.filter(p => p.type === filter);
+
+  // Cycle through FILTERED photos only
+  const currentIdx = filteredPhotos.findIndex(p => p.id === selectedPhoto);
+
+  const nextPhoto = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    const nextIdx = (currentIdx + 1) % filteredPhotos.length;
+    setSelectedPhoto(filteredPhotos[nextIdx].id);
   };
 
+  const prevPhoto = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    const prevIdx = (currentIdx - 1 + filteredPhotos.length) % filteredPhotos.length;
+    setSelectedPhoto(filteredPhotos[prevIdx].id);
+  };
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (selectedPhoto === null) return;
+      if (e.key === 'ArrowRight') nextPhoto();
+      if (e.key === 'ArrowLeft') prevPhoto();
+      if (e.key === 'Escape') setSelectedPhoto(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedPhoto, currentIdx]);
+
   return (
-    <section id="portfolio" className="py-20 px-4 md:px-10 bg-white">
+    <section id="portfolio" className="py-24 px-4 md:px-10 bg-white">
       <div className="max-w-7xl mx-auto">
-        <h2 className="text-sm uppercase tracking-[0.3em] text-gray-400 mb-12">Portfolio Selection</h2>
         
-        <Masonry
-          breakpointCols={breakpointColumns}
-          className="flex animate-fade-in w-auto gap-4"
-          columnClassName="bg-clip-padding"
-        >
-          {photos.map((photo) => (
+        {/* Header & Filter Controls */}
+        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+          <div>
+            <h2 className="font-serif text-5xl md:text-7xl italic tracking-tighter mb-4">Portfolio</h2>
+            <p className="text-[10px] uppercase tracking-[0.4em] text-gray-400 font-sans">Selected Works 2024-2026</p>
+          </div>
+
+          <div className="flex gap-8 text-[10px] uppercase tracking-[0.3em] font-sans">
+            {['All', 'Editorial', 'Commercial'].map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setFilter(cat)}
+                className={`transition-all pb-1 border-b-2 ${
+                  filter === cat ? 'border-black text-black' : 'border-transparent text-gray-400 hover:text-black'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+        
+        {/* THE HORIZONTAL GRID */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatePresence mode='popLayout'>
+            {filteredPhotos.map((photo) => (
+              <motion.div 
+                layout
+                key={photo.id}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                whileHover={{ y: -8 }}
+                onClick={() => setSelectedPhoto(photo.id)}
+                className="aspect-[3/4] relative overflow-hidden bg-gray-100 cursor-pointer group"
+              >
+                <img 
+                  src={photo.src} 
+                  alt={photo.type} 
+                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-4 text-center">
+                  <span className="text-white text-[10px] uppercase tracking-[0.4em] border border-white/40 px-4 py-2 mb-2">
+                    Enlarge
+                  </span>
+                  <span className="text-white/60 text-[8px] uppercase tracking-widest font-sans">{photo.type}</span>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* --- LIGHTBOX OVERLAY --- */}
+      <AnimatePresence>
+        {selectedPhoto !== null && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            {/* Close area (clicking outside image closes it) */}
+            <div className="absolute inset-0" onClick={() => setSelectedPhoto(null)} />
+
+            <button 
+              onClick={() => setSelectedPhoto(null)}
+              className="absolute top-6 right-6 md:top-10 md:right-10 text-white/50 hover:text-white transition z-[110]"
+            >
+              <X size={32} strokeWidth={1} />
+            </button>
+
+            <button onClick={prevPhoto} className="absolute left-4 md:left-10 text-white/50 hover:text-white transition z-[110]">
+              <ChevronLeft size={48} strokeWidth={1} />
+            </button>
+
+            <button onClick={nextPhoto} className="absolute right-4 md:right-10 text-white/50 hover:text-white transition z-[110]">
+              <ChevronRight size={48} strokeWidth={1} />
+            </button>
+
             <motion.div 
-              key={photo.id}
-              whileHover={{ scale: 0.98 }}
-              transition={{ duration: 0.4 }}
-              className="mb-4 overflow-hidden bg-gray-100 cursor-pointer group relative"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              key={selectedPhoto}
+              className="relative max-w-5xl max-h-[80vh] w-full h-full flex flex-col items-center justify-center z-[105]"
             >
               <img 
-                src={photo.src} 
-                alt={photo.type} 
-                className="w-full h-auto object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
+                src={filteredPhotos[currentIdx]?.src} 
+                className="max-w-full max-h-full object-contain pointer-events-none"
+                alt="Selected model work"
               />
-              {/* Subtle Overlay on Hover */}
-              <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                <span className="text-white text-xs uppercase tracking-widest">{photo.type}</span>
-              </div>
+              <p className="mt-6 text-white/40 text-[10px] uppercase tracking-[0.5em] font-sans">
+                {filteredPhotos[currentIdx]?.type} — {currentIdx + 1} / {filteredPhotos.length}
+              </p>
             </motion.div>
-          ))}
-        </Masonry>
-      </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
