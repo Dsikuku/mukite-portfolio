@@ -21,6 +21,10 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: 'cover', // This is the crucial line for iPhones
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+  ],
 };
 
 export const metadata: Metadata = {

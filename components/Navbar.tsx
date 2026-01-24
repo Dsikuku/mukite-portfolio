@@ -10,15 +10,16 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
     { name: 'About', href: '#about' },
     { name: 'Portfolio', href: '#portfolio' },
     { name: 'Comp Card', href: '#compcard' },
-    { name: 'Motion', href: '#stats' }, 
+    { name: 'Motion', href: '#reel' }, 
   ];
 
   return (
-    <nav className="fixed w-full z-[100] bg-white/90 backdrop-blur-md border-b border-gray-100 h-20 flex items-center">
+    /* FIX: Added bg-background/80 and text-foreground to adapt to dark mode */
+    <nav className="fixed w-full z-[100] bg-background/80 backdrop-blur-md border-b border-foreground/10 h-20 flex items-center transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-6 w-full flex items-center justify-between">
         
-        {/* Logo */}
-        <a href="#" className="font-serif text-xl tracking-tighter hover:opacity-50 transition relative z-[110]">
+        {/* Logo - Uses text-foreground implicitly from parent or explicitly here */}
+        <a href="#" className="font-serif text-xl tracking-tighter hover:opacity-50 transition relative z-[110] text-foreground">
           MUKITE <span className="italic text-gray-400">WA</span> NAMEME
         </a>
 
@@ -28,14 +29,15 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
             <a 
               key={link.name} 
               href={link.href} 
-              className="text-[10px] uppercase tracking-[0.3em] text-gray-500 hover:text-black transition font-sans"
+              className="text-[10px] uppercase tracking-[0.3em] text-foreground/60 hover:text-foreground transition font-sans"
             >
               {link.name}
             </a>
           ))}
           <button 
             onClick={onBookClick}
-            className="bg-black text-white px-6 py-2 text-[10px] uppercase tracking-widest hover:bg-gray-800 transition font-sans"
+            /* Button flips to white bg / black text in dark mode for high contrast */
+            className="bg-foreground text-background px-6 py-2 text-[10px] uppercase tracking-widest hover:opacity-80 transition font-sans"
           >
             Book Now
           </button>
@@ -43,7 +45,7 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
 
         {/* Mobile Toggle Button */}
         <button 
-          className="md:hidden text-black p-2 relative z-[110]"
+          className="md:hidden text-foreground p-2 relative z-[110]"
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Menu"
         >
@@ -58,17 +60,15 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            /* 100svh is the "Small" viewport height - prevents cutoff on mobile Safari/Chrome */
-            className="fixed inset-0 bg-white z-[100] md:hidden flex flex-col h-[100svh] w-screen overflow-hidden"
+            /* FIX: bg-background ensures the menu turns black in dark mode */
+            className="fixed inset-0 bg-background z-[100] md:hidden flex flex-col h-[100svh] w-screen overflow-hidden"
             style={{
-              paddingTop: 'calc(env(safe-area-inset-top) + 2rem)', // 2rem = h-20 navbar
+              paddingTop: 'calc(env(safe-area-inset-top) + 2rem)',
               paddingBottom: 'env(safe-area-inset-bottom)',
             }}
           >
-            {/* 1. Header Spacer (matches your h-20 navbar) */}
             <div className="h-20 shrink-0" />
 
-            {/* 2. Content Area (Flex-1 grows to fill the middle space) */}
             <div className="flex-1 flex flex-col justify-center px-10">
               <div className="space-y-6">
                 {navLinks.map((link, i) => (
@@ -79,7 +79,8 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
                     key={link.name} 
                     href={link.href} 
                     onClick={() => setIsOpen(false)}
-                    className="block font-serif text-4xl italic tracking-tighter border-b border-gray-100 pb-2 text-black"
+                    /* FIX: text-foreground ensures text turns white in dark mode */
+                    className="block font-serif text-4xl italic tracking-tighter border-b border-foreground/10 pb-2 text-foreground"
                   >
                     {link.name}
                   </motion.a>
@@ -87,14 +88,13 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
               </div>
             </div>
 
-            {/* 3. Footer Area (Anchored to bottom) */}
             <div className="p-10 pb-12 shrink-0">
               <motion.button 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
                 onClick={() => { onBookClick(); setIsOpen(false); }}
-                className="bg-black text-white w-full py-4 text-[10px] uppercase tracking-[0.4em] font-sans"
+                className="bg-foreground text-background w-full py-4 text-[10px] uppercase tracking-[0.4em] font-sans"
               >
                 Book Now
               </motion.button>
