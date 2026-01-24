@@ -159,12 +159,26 @@ export default function Gallery() {
               className="relative max-w-5xl max-h-[75vh] w-full h-full flex flex-col items-center justify-center"
               style={{ zIndex: 10005 }}
             >
-              <img 
+              <motion.img 
                 src={filteredPhotos[currentIdx]?.src} 
-                className="max-w-full max-h-full object-contain pointer-events-none shadow-2xl" 
+                className="max-w-full max-h-full object-contain shadow-2xl cursor-grab active:cursor-grabbing" 
                 alt="Selected model work"
+                // --- SWIPE LOGIC START ---
+                drag="x" 
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.7}
+                onDragEnd={(_e, { offset, velocity }) => {
+                  // Check swipe distance (offset) or speed (velocity)
+                  const swipe = offset.x;
+                  if (swipe < -100 || velocity.x < -500) {
+                    nextPhoto();
+                  } else if (swipe > 100 || velocity.x > 500) {
+                    prevPhoto();
+                  }
+                }}
+                // --- SWIPE LOGIC END ---
               />
-              <p className="mt-8 text-white/40 text-[10px] uppercase tracking-[0.5em] font-sans">
+              <p className="mt-8 text-white/40 text-[10px] uppercase tracking-[0.5em] font-sans select-none">
                 {filteredPhotos[currentIdx]?.type} — {currentIdx + 1} / {filteredPhotos.length}
               </p>
             </motion.div>
