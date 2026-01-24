@@ -1,58 +1,22 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
   --background: #ffffff;
   --foreground: #0a0a0a;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-brand-black: #0a0a0a;
-  --color-brand-gray: #f5f5f5;
-  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+/* Force light mode at the root */
+html {
+  color-scheme: light !important;
 }
 
 @layer base {
   body {
-    background-color: #ffffff !important;
-    color: #0a0a0a !important;
-    @apply antialiased;
+    @apply bg-white text-black antialiased;
     font-family: var(--font-inter), system-ui, sans-serif;
-    min-height: 100svh;
-    /* Removed padding-top here because the fixed Navbar handles the notch */
-    padding-bottom: env(safe-area-inset-bottom);
+    /* Pushes content down for the Navbar */
+    padding-top: calc(80px + env(safe-area-inset-top));
   }
-
-  h1, h2, h3, h4, .font-serif {
-    color: #0a0a0a !important;
-  }
-
-  hr, .border-b, .border-gray-100 {
-    border-color: #0a0a0a;
-    opacity: 0.1;
-  }
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-/* Prevent background scroll when mobile menu is open */
-:has(nav [aria-expanded="true"]) {
-  overflow: hidden;
-}
-
-/* Fallback for older browsers */
-@supports not (height: 100svh) {
-  .h-\[100svh\] { height: 100vh; }
-}
-
-/* Print Styles */
-@media print {
-  nav, footer, #hero, #portfolio, #about, #stats { display: none !important; }
-  body, html { background: white !important; color: black !important; }
-  #compcard { padding: 0 !important; margin: 0 !important; background: white !important; }
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }

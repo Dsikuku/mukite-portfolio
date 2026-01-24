@@ -14,15 +14,19 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
   ];
 
   return (
-    <nav className="fixed w-full z-[100] bg-white/90 backdrop-blur-md border-b border-gray-100 h-20 flex items-center">
-      <div className="max-w-7xl mx-auto px-6 w-full flex items-center justify-between">
-        
-        {/* Logo */}
-        <a href="#" className="font-serif text-xl tracking-tighter hover:opacity-50 transition relative z-[110] text-black">
+    <nav 
+      className="fixed top-0 left-0 w-full bg-white border-b border-gray-200 shadow-sm"
+      style={{ 
+        zIndex: 9999, 
+        paddingTop: 'env(safe-area-inset-top)',
+        height: 'calc(80px + env(safe-area-inset-top))'
+      }}
+    >
+      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <a href="#" className="font-serif text-xl tracking-tighter text-black relative z-[110]">
           MUKITE <span className="italic text-gray-400">WA</span> NAMEME
         </a>
 
-        {/* Desktop Links */}
         <div className="hidden md:flex items-center gap-10">
           {navLinks.map((link) => (
             <a 
@@ -41,14 +45,11 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
           </button>
         </div>
 
-        {/* Mobile Toggle Button */}
         <button 
           className="md:hidden text-black p-2 relative z-[110]"
           onClick={() => setIsOpen(!isOpen)}
-          aria-label="Menu"
-          aria-expanded={isOpen}
         >
-          {isOpen ? <X size={24} strokeWidth={1.5} /> : <Menu size={24} strokeWidth={1.5} />}
+          {isOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
@@ -58,19 +59,14 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-white z-[100] md:hidden flex flex-col h-[100svh] w-screen overflow-hidden"
+            className="fixed inset-0 bg-white z-[100] flex flex-col h-screen w-screen"
+            style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))' }}
           >
-            {/* Safe Area Spacer to push content below the notch */}
-            <div className="h-24 shrink-0" style={{ marginTop: 'env(safe-area-inset-top)' }} />
-
             <div className="flex-1 flex flex-col justify-center px-10">
               <div className="space-y-8">
                 {navLinks.map((link, i) => (
                   <motion.a 
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                    key={link.name} 
+                    key={link.name}
                     href={link.href} 
                     onClick={() => setIsOpen(false)}
                     className="block font-serif text-5xl italic tracking-tighter border-b border-gray-100 pb-4 text-black"
@@ -79,18 +75,6 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
                   </motion.a>
                 ))}
               </div>
-            </div>
-
-            <div className="p-10 pb-12 shrink-0" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
-              <motion.button 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                onClick={() => { onBookClick(); setIsOpen(false); }}
-                className="bg-black text-white w-full py-5 text-[10px] uppercase tracking-[0.4em] font-sans"
-              >
-                Book Now
-              </motion.button>
             </div>
           </motion.div>
         )}
