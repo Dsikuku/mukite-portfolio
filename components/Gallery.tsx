@@ -23,7 +23,6 @@ export default function Gallery() {
     ? photos 
     : photos.filter(p => p.type === filter);
 
-  // Cycle through FILTERED photos only
   const currentIdx = filteredPhotos.findIndex(p => p.id === selectedPhoto);
 
   const nextPhoto = (e?: React.MouseEvent) => {
@@ -38,7 +37,17 @@ export default function Gallery() {
     setSelectedPhoto(filteredPhotos[prevIdx].id);
   };
 
-  // Keyboard navigation
+  // 1. Scroll Lock Effect
+  useEffect(() => {
+    if (selectedPhoto !== null) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => { document.body.style.overflow = 'unset'; };
+  }, [selectedPhoto]);
+
+  // 2. Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedPhoto === null) return;
@@ -54,7 +63,6 @@ export default function Gallery() {
     <section id="portfolio" className="py-24 px-4 md:px-10 bg-white">
       <div className="max-w-7xl mx-auto">
         
-        {/* Header & Filter Controls */}
         <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
           <div>
             <h2 className="font-serif text-5xl md:text-7xl italic tracking-tighter mb-4">Portfolio</h2>
@@ -76,7 +84,6 @@ export default function Gallery() {
           </div>
         </div>
         
-        {/* THE HORIZONTAL GRID */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <AnimatePresence mode='popLayout'>
             {filteredPhotos.map((photo) => (
@@ -107,30 +114,41 @@ export default function Gallery() {
         </div>
       </div>
 
-      {/* --- LIGHTBOX OVERLAY --- */}
       <AnimatePresence>
         {selectedPhoto !== null && (
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex items-center justify-center p-4"
+            // Increased z-index to stay above Navbar (9999)
+            className="fixed inset-0 z-[10000] bg-black/95 backdrop-blur-sm flex items-center justify-center p-4"
+            style={{ paddingTop: 'env(safe-area-inset-top)' }}
           >
-            {/* Close area (clicking outside image closes it) */}
             <div className="absolute inset-0" onClick={() => setSelectedPhoto(null)} />
 
+            {/* Close Button - Boosted Z-index and Safe Area spacing */}
             <button 
               onClick={() => setSelectedPhoto(null)}
-              className="absolute top-6 right-6 md:top-10 md:right-10 text-white/50 hover:text-white transition z-[110]"
+              className="absolute top-6 right-6 md:top-10 md:right-10 text-white hover:text-gray-300 transition-colors"
+              style={{ zIndex: 10010, marginTop: 'env(safe-area-inset-top)' }}
             >
               <X size={32} strokeWidth={1} />
             </button>
 
-            <button onClick={prevPhoto} className="absolute left-4 md:left-10 text-white/50 hover:text-white transition z-[110]">
+            {/* Nav Buttons - Boosted Z-index */}
+            <button 
+              onClick={prevPhoto} 
+              className="absolute left-4 md:left-10 text-white/50 hover:text-white transition-colors"
+              style={{ zIndex: 10010 }}
+            >
               <ChevronLeft size={48} strokeWidth={1} />
             </button>
 
-            <button onClick={nextPhoto} className="absolute right-4 md:right-10 text-white/50 hover:text-white transition z-[110]">
+            <button 
+              onClick={nextPhoto} 
+              className="absolute right-4 md:right-10 text-white/50 hover:text-white transition-colors"
+              style={{ zIndex: 10010 }}
+            >
               <ChevronRight size={48} strokeWidth={1} />
             </button>
 
@@ -138,14 +156,15 @@ export default function Gallery() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               key={selectedPhoto}
-              className="relative max-w-5xl max-h-[80vh] w-full h-full flex flex-col items-center justify-center z-[105]"
+              className="relative max-w-5xl max-h-[75vh] w-full h-full flex flex-col items-center justify-center"
+              style={{ zIndex: 10005 }}
             >
               <img 
                 src={filteredPhotos[currentIdx]?.src} 
-                className="max-w-full max-h-full object-contain pointer-events-none"
+                className="max-w-full max-h-full object-contain pointer-events-none shadow-2xl" 
                 alt="Selected model work"
               />
-              <p className="mt-6 text-white/40 text-[10px] uppercase tracking-[0.5em] font-sans">
+              <p className="mt-8 text-white/40 text-[10px] uppercase tracking-[0.5em] font-sans">
                 {filteredPhotos[currentIdx]?.type} — {currentIdx + 1} / {filteredPhotos.length}
               </p>
             </motion.div>
