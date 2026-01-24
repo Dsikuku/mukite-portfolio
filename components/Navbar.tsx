@@ -60,6 +60,10 @@ export default function Navbar({ onBookClick }: { onBookClick: () => void }) {
             exit={{ opacity: 0 }}
             /* 100svh is the "Small" viewport height - prevents cutoff on mobile Safari/Chrome */
             className="fixed inset-0 bg-white z-[100] md:hidden flex flex-col h-[100svh] w-screen overflow-hidden"
+            style={{
+              paddingTop: 'calc(env(safe-area-inset-top) + 2rem)', // 2rem = h-20 navbar
+              paddingBottom: 'env(safe-area-inset-bottom)',
+            }}
           >
             {/* 1. Header Spacer (matches your h-20 navbar) */}
             <div className="h-20 shrink-0" />

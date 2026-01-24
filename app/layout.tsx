@@ -1,5 +1,6 @@
 import { Playfair_Display, Inter } from 'next/font/google';
 import './globals.css';
+import { Metadata, Viewport } from 'next';
 
 // Configure the Editorial font
 const playfair = Playfair_Display({
@@ -14,6 +15,18 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
 });
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: 'cover', // This is the crucial line for iPhones
+};
+
+export const metadata: Metadata = {
+  title: 'Mukite Wa Nameme | Portfolio',
+  description: 'Professional Model Portfolio',
+};
 
 export default function RootLayout({
   children,
